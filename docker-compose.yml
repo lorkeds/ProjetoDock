@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: mysql_container
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: db_users
+      MYSQL_USER: user_tads
+      MYSQL_PASSWORD: userpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: api_backend
+    environment:
+      DB_HOST: db
+      MYSQL_USER: user_tads
+      MYSQL_PASSWORD: userpassword
+      MYSQL_DATABASE: db_users
+    depends_on:
+      - db
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+
+# ESTAS LINHAS ABAIXO CORRIGEM O ERRO DO SEU TERMINAL:
+volumes:
+  mysql_data:
